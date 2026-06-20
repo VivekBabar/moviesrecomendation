@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A premium AI-powered cinematic movie recommender that helps you find films matching your taste using cosine similarity analysis.">
+    <title>Netflix Movie Recommender &amp; Explorer</title>
+    
+    <!-- FontAwesome for Iconography -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="app-header">
+        <a href="/" class="logo" id="app-logo">
+            <i class="fas fa-play-circle" style="color: #e50914;"></i>
+            <span>CINE</span>MATCH
+        </a>
+        <div class="nav-actions">
+            <button class="btn btn-secondary" id="open-watchlist" title="Open Watchlist">
+                <i class="fas fa-bookmark"></i> Watchlist
+                <span class="badge badge-red" id="watchlist-count" style="display: none;">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="app-container">
+        
+        <!-- Hero Billboard (Spotlight Movie) -->
+        <section class="hero-banner" id="hero-banner">
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <span class="hero-label">Spotlight Selection</span>
+                <h1 class="hero-title" id="hero-title">Loading Spotlight...</h1>
+                <div class="hero-meta">
+                    <span>Directed by <strong id="hero-director">Loading...</strong></span>
+                    <span>Cast: <strong id="hero-cast">Loading...</strong></span>
+                </div>
+                <div class="hero-tags" id="hero-tags">
+                    <!-- Dynamic tag chips -->
+                </div>
+                <div style="display: flex; gap: 15px;">
+                    <button class="btn btn-primary" id="hero-btn-details">
+                        <i class="fas fa-info-circle"></i> Info &amp; Similar
+                    </button>
+                    <a class="btn btn-secondary" id="hero-btn-trailer" href="#">
+                        <i class="fab fa-youtube"></i> Play Trailer
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search & Control Dashboard -->
+        <section class="search-dashboard" aria-label="Recommendation Dashboard">
+            <div class="search-grid">
+                <!-- Autocomplete Input -->
+                <div class="input-group">
+                    <label class="input-label" for="search-input">Search a movie you love</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-search input-icon"></i>
+                        <input type="text" id="search-input" class="search-input" placeholder="Type or speak a movie title..." autocomplete="off">
+                        <button type="button" class="voice-search-btn" id="btn-voice" title="Search with Voice">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                        <!-- Autocomplete dropdown suggestions -->
+                        <div class="autocomplete-suggestions" id="suggestions-box"></div>
+                    </div>
+                </div>
+
+                <!-- Run / Surprise buttons -->
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-primary" id="btn-recommend" style="flex-grow: 1;">
+                        <i class="fas fa-magic"></i> Recommend
+                    </button>
+                    <button class="btn btn-secondary btn-icon" id="btn-surprise" title="Surprise Me!" style="height: 46px; width: 46px; border-radius: 8px;">
+                        <i class="fas fa-random"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Grid -->
+        <section class="results-section" id="results-section" style="display: none;" aria-labelledby="results-section-heading">
+            <div class="section-header">
+                <h2 class="section-title" id="results-section-heading">Recommended for <span id="selected-movie-title">""</span></h2>
+            </div>
+            <div class="cards-grid" id="cards-grid">
+                <!-- Recommended movie cards go here -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Side Drawer: Watchlist -->
+    <div class="watchlist-drawer" id="watchlist-drawer" aria-label="Watchlist Drawer">
+        <div class="drawer-header">
+            <h3 class="drawer-title"><i class="fas fa-bookmark" style="color: #e50914;"></i> My Watchlist</h3>
+            <button class="modal-close" id="close-watchlist">&times;</button>
+        </div>
+        <div class="drawer-body" id="watchlist-items">
+            <!-- Saved movies go here -->
+        </div>
+    </div>
+
+    <!-- Modal: Movie Details -->
+    <div class="modal-backdrop" id="details-modal" aria-hidden="true" role="dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="details-movie-title">Movie Details</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="details-grid">
+                    <div class="details-poster">
+                        <img src="" id="details-movie-poster" alt="Movie Poster">
+                    </div>
+                    <div class="details-info">
+                        <div class="details-info-section">
+                            <h4>Director / Crew</h4>
+                            <p id="details-movie-director">Unknown</p>
+                        </div>
+                        <div class="details-info-section">
+                            <h4>Cast</h4>
+                            <p id="details-movie-cast">Unknown</p>
+                        </div>
+                        <div class="details-info-section">
+                            <h4>Keywords</h4>
+                            <div class="hero-tags" id="details-movie-tags" style="margin-top: 5px;"></div>
+                        </div>
+                        <div class="details-actions">
+                            <button class="btn btn-primary" id="modal-find-similar">
+                                <i class="fas fa-magic"></i> Find Similar
+                            </button>
+                            <button class="btn btn-secondary" id="modal-watchlist-toggle">
+                                <i class="fas fa-plus"></i> Add to Watchlist
+                            </button>
+                            <a class="btn btn-secondary" id="modal-watch-trailer" href="#" target="_blank">
+                                <i class="fab fa-youtube" style="color: #ff0000;"></i> YouTube Trailer
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Client-side Application Script -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
